@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Магазин электроники</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        img { max-width: 200px; display: block; margin-bottom: 8px; }
+        .fake { display: none; }
+    </style>
+</head>
+<body>
+    <h1>Наши товары (v6 - Генерация уникальных классов и атрибутов с шифрованием)</h1>
+
+    <script>
+        const products = {{ products | tojson }};
+        const fakeProducts = {{ fake_products | tojson }};
+
+        function decodeB64(str) {
+            return decodeURIComponent(Array.prototype.map.call(atob(str), c =>
+                '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+            ).join(''));
+        }
+
+        products.forEach((p, index) => {
+            setTimeout(() => {
+                const divContainer = document.createElement("div");
+
+                divContainer.className = p.uid;
+
+                divContainer.style.border = `1px solid #ddd`;
+                divContainer.style.padding = `15px`;
+                divContainer.style.margin = `10px`;
+                divContainer.style.borderRadius = `5px`;
+                divContainer.style.boxShadow = `0 0 0 ${p.uid}`;
+
+                divContainer.innerHTML = `
+                    <h2>${decodeB64(p.b64_name)}</h2>
+                    <img src="${p.image}" alt="${decodeB64(p.b64_name)}">
+                    <p>Цена: <span>${decodeB64(p.b64_price)}</span> руб.</p>
+                    <p>В наличии: <span>${decodeB64(p.b64_stock)}</span></p>
+                `;
+
+                document.body.appendChild(divContainer);
+            }, 1000 * (index + 2));
+        });
+
+        fakeProducts.forEach(p => {
+            const divContainer = document.createElement("div");
+            divContainer.className = "fake";
+            
+            divContainer.style.border = `1px solid #ddd`;
+            divContainer.style.padding = `15px`;
+            divContainer.style.margin = `10px`;
+            divContainer.style.borderRadius = `5px`;
+
+            divContainer.innerHTML = `
+                <h2>${p.name}</h2>
+                <img src="${p.image}" alt="${p.name}">
+                <p>Цена: <span>${p.price}</span> руб.</p>
+                <p>В наличии: <span>${p.stock}</span></p>
+            `;
+
+            document.body.appendChild(divContainer);
+        });
+    </script>
+</body>
+</html>
